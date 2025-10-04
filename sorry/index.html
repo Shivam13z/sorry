@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letter for Paruu 💌</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&display=swap');
+
+body {
+  margin:0; padding:0;
+  font-family: 'Roboto Slab', serif;
+  background: linear-gradient(to bottom,#ffe6f0,#fff0f5);
+  overflow-x:hidden;
+  scroll-behavior: smooth;
+  position: relative;
+  height: 100vh;
+}
+
+/* Letter section */
+#letterSection{
+  height:100vh; display:flex;
+  justify-content:center; align-items:center;
+  flex-direction:column; cursor:pointer; text-align:center;
+  position:relative;
+  z-index:1;
+}
+#envelope{
+  width:150px; height:100px; background:#ff6699;
+  position:relative; border-radius:5px;
+  transition: transform 0.6s ease;
+  z-index:2;
+}
+#envelope::before{
+  content:""; position:absolute; top:0; left:0;
+  width:0; height:0;
+  border-left:75px solid transparent;
+  border-right:75px solid transparent;
+  border-bottom:50px solid #ff3366;
+  transition: all 0.6s ease;
+}
+#envelope.open{ transform: rotateX(180deg); }
+#clickText{ margin-top:20px; font-size:1.2rem; position:relative; z-index:2; }
+
+/* Letter Page */
+#letterPage{
+  min-height:100vh; background:#fffaf0;
+  max-width:700px; margin:50px auto;
+  border:2px solid #f5d1da; border-radius:15px;
+  padding:50px 40px; box-shadow:0 15px 25px rgba(0,0,0,0.15);
+  position:relative; opacity:0; transition:opacity 1s ease;
+  background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.01), rgba(0,0,0,0.01) 1px, transparent 1px, transparent 4px);
+}
+.line{ font-size:1.5rem; margin:20px 0; min-height:30px; }
+
+/* Buttons */
+#forgiveBtn{ margin-top:50px; padding:15px 30px; font-size:1.2rem;
+border:none; border-radius:50px; background-color:#ff6699; color:white; cursor:pointer; transition: all 0.3s ease;}
+.buttons{ display:none; margin-top:20px; text-align:center; }
+.buttons .button{
+  margin:10px; padding:15px 30px; font-size:1.2rem;
+  border:none; border-radius:50px; background-color:#ff6699; color:white; cursor:pointer; transition:all 0.3s ease;
+  position:relative;
+}
+
+/* Floating Pictures around the page */
+.floating-pic{
+  position:absolute;
+  width:90px;
+  border-radius:10px;
+  z-index:1;
+  animation: sway 4s ease-in-out infinite alternate;
+}
+
+@keyframes sway{
+  0%{transform: translate(0,0) rotate(-3deg);}
+  50%{transform: translate(5px,-5px) rotate(3deg);}
+  100%{transform: translate(0,0) rotate(-3deg);}
+}
+
+/* Heart explosion & floating petals */
+.heart, .floating{
+  position:absolute; font-size:20px; z-index:999;
+}
+.floating{opacity:0.7; animation: floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(0);}100%{transform:translateY(-1200px); opacity:0;}}
+
+#thankText{
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  font-family:'Pacifico', cursive; font-size:3rem;
+  color:#ff3366; text-shadow:2px 2px 10px rgba(0,0,0,0.3);
+  opacity:0; transition:opacity 0.5s ease;
+  pointer-events:none; text-align:center; z-index:1000;
+}
+
+.fireworks{
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  pointer-events:none; display:none;
+}
+</style>
+</head>
+<body>
+
+<!-- Audio -->
+<audio id="bgAudio" src="music.mp3" loop autoplay></audio>
+
+<!-- Envelope -->
+<div id="letterSection">
+  <div id="envelope"></div>
+  <div id="clickText">Click to open your letter 💌</div>
+
+  <!-- Floating pictures fixed at page sides/corners -->
+  <img src="paruu1.jpg" class="floating-pic" id="pic1">
+  <img src="paruu2.jpg" class="floating-pic" id="pic2">
+  <img src="paruu3.jpg" class="floating-pic" id="pic3">
+  <img src="paruu4.jpg" class="floating-pic" id="pic4">
+  <img src="paruu5.jpg" class="floating-pic" id="pic5">
+  <img src="paruu6.jpg" class="floating-pic" id="pic6">
+  <img src="paruu7.jpg" class="floating-pic" id="pic7">
+  <img src="paruu8.jpg" class="floating-pic" id="pic8">
+</div>
+
+<!-- Letter Page -->
+<div id="letterPage">
+  <div class="line" id="line1"></div>
+  <div class="line" id="line2"></div>
+  <div class="line" id="line3"></div>
+
+  <button id="forgiveBtn">Will you forgive me?</button>
+  <div class="buttons" id="answerBtns">
+    <button class="button" id="yesBtn">Yes </button>
+    <button class="button" id="noBtn">No </button>
+  </div>
+</div>
+
+<canvas class="fireworks" id="fireworks"></canvas>
+<div id="thankText">Awwww, thank youu! 💖</div>
+
+<script>
+// Letter typing
+const envelope=document.getElementById('envelope');
+const clickText=document.getElementById('clickText');
+const letterPage=document.getElementById('letterPage');
+const lines=["Hey Paruu…","I’m sorry for hurting you.","I never meant to, and I miss you every day."];
+const bgAudio=document.getElementById('bgAudio');
+
+envelope.addEventListener('click',()=>{
+  envelope.classList.add('open');
+  clickText.style.display='none';
+  bgAudio.play();
+  setTimeout(()=>{letterPage.style.opacity=1; letterPage.scrollIntoView({behavior:'smooth'}); typeLetter(lines)},700);
+});
+
+function typeLetter(lines){
+  let i=0,j=0;
+  function type(){
+    if(i<lines.length){
+      const lineEl=document.getElementById(`line${i+1}`);
+      if(j<lines[i].length){lineEl.textContent+=lines[i][j]; j++; setTimeout(type,50);}
+      else{i++; j=0; setTimeout(type,400);}
+    }
+  } type();
+}
+
+// Buttons
+const forgiveBtn=document.getElementById('forgiveBtn');
+const answerBtns=document.getElementById('answerBtns');
+const yesBtn=document.getElementById('yesBtn');
+const noBtn=document.getElementById('noBtn');
+const thankText=document.getElementById('thankText');
+
+forgiveBtn.addEventListener('click',()=>{answerBtns.style.display='block'; forgiveBtn.style.display='none';});
+noBtn.addEventListener('mouseover', ()=>{
+  const maxX=window.innerWidth - noBtn.offsetWidth - 20;
+  const maxY=window.innerHeight - noBtn.offsetHeight - 20;
+  noBtn.style.left=Math.random()*maxX+'px';
+  noBtn.style.top=Math.random()*maxY+'px';
+  noBtn.style.position='absolute';
+});
+
+// Yes button
+yesBtn.addEventListener('click',()=>{
+  yesBtn.innerText='Thank you! 💕'; yesBtn.style.transform='scale(1.2)';
+  letterPage.classList.add('glitch-effect'); setTimeout(()=>letterPage.classList.remove('glitch-effect'),1500);
+
+  for(let i=0;i<400;i++){
+    const heart=document.createElement('div'); heart.className='heart'; heart.innerHTML='💖';
+    heart.style.left=Math.random()*window.innerWidth+'px';
+    heart.style.top=Math.random()*window.innerHeight+'px';
+    heart.style.fontSize=(20+Math.random()*50)+'px';
+    const angle=Math.random()*2*Math.PI; const distance=600+Math.random()*300;
+    const dx=Math.cos(angle)*distance; const dy=Math.sin(angle)*distance;
+    heart.animate([{transform:`translate(0,0) rotate(0deg)`, opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(360deg)`, opacity:0}],
+                  {duration:4000+Math.random()*2000, easing:'ease-out', fill:'forwards'});
+    document.body.appendChild(heart); setTimeout(()=>heart.remove(),7000);
+  }
+
+  setTimeout(()=>{thankText.style.opacity=1; setTimeout(()=>{thankText.style.opacity=0;},5000)},800);
+  startFireworks();
+});
+
+// Position pictures around page sides/corners
+function positionPics(){
+  const pics = document.querySelectorAll('.floating-pic');
+  const positions = [
+    {top:'10%', left:'5%'},    // top-left
+    {top:'10%', left:'85%'},   // top-right
+    {top:'40%', left:'0%'},    // middle-left
+    {top:'40%', left:'90%'},   // middle-right
+    {top:'70%', left:'5%'},    // bottom-left
+    {top:'70%', left:'85%'},   // bottom-right
+    {top:'20%', left:'45%'},   // top-center
+    {top:'75%', left:'45%'}    // bottom-center
+  ];
+  pics.forEach((pic,idx)=>{
+    pic.style.top=positions[idx].top;
+    pic.style.left=positions[idx].left;
+  });
+}
+window.addEventListener('resize',positionPics);
+setTimeout(positionPics,100);
+
+// Fireworks
+const canvas=document.getElementById('fireworks'); const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+function random(min,max){return Math.random()*(max-min)+min;}
+class Particle{constructor(x,y,color){this.x=x;this.y=y;this.vx=random(-5,5);this.vy=random(-5,5);this.alpha=1;this.color=color;}
+draw(){ctx.fillStyle=`rgba(${this.color},${this.alpha})`;ctx.fillRect(this.x,this.y,3,3);}
+update(){this.x+=this.vx;this.y+=this.vy;this.alpha-=0.02;this.draw();}}
+let particles=[];
+function startFireworks(){canvas.style.display='block';for(let i=0;i<150;i++){particles.push(new Particle(canvas.width/2,canvas.height/2,'255,102,204'));} animateFireworks();}
+function animateFireworks(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach((p,i)=>{p.update();if(p.alpha<=0)particles.splice(i,1);});if(particles.length>0)requestAnimationFrame(animateFireworks);}
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth; canvas.height=window.innerHeight;});
+</script>
+</body>
+</html>
